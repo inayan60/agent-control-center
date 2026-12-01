@@ -1,0 +1,22 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { AgentControlRuntime, getRuntime } from '../src/server/runtime/runtime';
+let fixture: string | undefined;
+let owner: AgentControlRuntime | undefined;
+afterEach(() => { owner?.dispose(); vi.unstubAllEnvs(); if (fixture) fs.rmSync(fixture, { recursive: true, force: true }); });
+it('reuses one process runtime across module reloads, and disposes once', async () => {
+  fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'acc-runtime-'));
+  vi.stubEnv('ACC_DATA_DIR', path.join(fixture, 'data'));
+  vi.stubEnv('CLAUDE_CONFIG_DIR', path.join(fixture, 'fixture-config'));
+  owner = getRuntime();
+  expect(getRuntime()).toBe(owner);
+  vi.resetModules();
+  const reimported = await import('../src/server/runtime/runtime');
+  expect(reimported.getRuntime()).toBe(owner);
+  const cleanup = vi.fn(); owner.onDispose(cleanup);
+  owner.dispose(); owner.dispose();
+  expect(cleanup).toHaveBeenCalledOnce();
+  expect(owner.store.database.open).toBe(false);
+});

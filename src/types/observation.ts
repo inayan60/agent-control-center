@@ -1,0 +1,2 @@
+export interface ObservedAgentNode {sessionId:string;agentId:string;type:string;projectId:string|null;source:'SubagentStart'|'SubagentStop';startedAt:string|null;stoppedAt:string|null;receivedAt:string;status:'observed-active'|'observed-stopped';parentTranscript:string|null;agentTranscript:string|null}
+export interface ObservationStatus {enabled:boolean;tokenConfigured:boolean;environmentVariable:string;nodes:ObservedAgentNode[];limitation:string}
