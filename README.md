@@ -39,10 +39,11 @@ npm run typecheck
 npm test
 npm run build
 node scripts/offline-smoke.mjs
+node --test tests/offline-smoke.test.mjs
 npm start
 ```
 
-`dev` e `start` fazem bind explícito em `127.0.0.1`. `ACC_PORT` permite escolher outra porta local entre 1024 e 65535. `ACC_DATA_DIR`, quando definido, deve ser absoluto e conter somente dados privados desta cópia. O smoke inicia e encerra seu próprio servidor compilado na porta 3347, usa somente o demo e valida HTML, configuração, bloqueio de mutações, origem e execução gerenciada. Não execute smoke enquanto essa porta estiver em uso.
+`dev` e `start` fazem bind explícito em `127.0.0.1`. `ACC_PORT` permite escolher outra porta local entre 1024 e 65535. `ACC_DATA_DIR`, quando definido, deve ser absoluto e conter somente dados privados desta cópia. O smoke inicia e encerra seu próprio servidor compilado na porta 3347, usa somente o demo e valida HTML, configuração, bloqueio de mutações, origem e execução gerenciada. O banco do smoke fica em um diretório exclusivo criado com `mkdtemp` em `os.tmpdir()`, fora de `.demo-data`, e é removido somente depois de seu servidor encerrar. A regressão dedicada requer o build e verifica a limpeza, a ausência de subdiretórios novos em `.demo-data` e o startup normal seguinte; usa também a porta 3348. Não execute esses checks enquanto as respectivas portas estiverem em uso.
 
 `npm ci` precisa do registro npm; os testes e o demo não precisam de provedores nem de infraestrutura. O preflight verifica carregamento nativo de SQLite e FTS5. Helpers nativos de escrita/contenção preservados precisam de compilador .NET Framework no Windows ou C em plataformas POSIX; falham fechados se indisponíveis. Não há alegação de validação Linux/macOS nesta entrega.
 

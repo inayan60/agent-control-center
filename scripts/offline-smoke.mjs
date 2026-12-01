@@ -3,12 +3,12 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { once } from 'node:events';
 import path from 'node:path';
+import os from 'node:os';
 import fs from 'node:fs/promises';
 const require = createRequire(import.meta.url);
 const port = '3347';
 const base = `http://127.0.0.1:${port}`;
-const directory = path.resolve('.demo-data/smoke');
-await fs.mkdir(directory, { recursive: true });
+const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'acc-offline-smoke-'));
 const env = { ...process.env, ACC_PORT: port, ACC_DATA_DIR: directory, ACC_ENABLE_RUNTIME: '0', ACC_ENABLE_MUTATIONS: '0', ACC_TESTING: '0', NEXT_TELEMETRY_DISABLED: '1' };
 for (const key of ['CLAUDE_CONFIG_DIR', 'ACC_CLAUDE_EXECUTABLE', 'ACC_MANAGED_DIR', 'ACC_FAKE_CLAUDE', 'ACC_FAKE_CODEX', 'ACC_FAKE_CODEX_ROOT']) delete env[key];
 const child = spawn(process.execPath, [require.resolve('next/dist/bin/next'), 'start', '-H', '127.0.0.1', '-p', port], { shell: false, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env });
@@ -49,4 +49,6 @@ try {
 } finally {
   if (child.exitCode === null) child.kill();
   await exited;
+  await fs.rm(directory, { recursive: true, force: true });
+  console.log(JSON.stringify({ storage: 'temporary-cleaned' }));
 }
